@@ -2,6 +2,30 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { parseBody } from 'next-sanity/webhook';
 import { revalidatePath } from 'next/cache';
 import { serverEnv } from '@/env/serverEnv';
+import { getBaseURL } from '@/lib/links';
+
+// IndexNow (Bing, Yandex and others): the key file lives at /public/<key>.txt
+const INDEXNOW_KEY = '326c06ff750a58bab1fd13f513970452';
+
+async function pingIndexNow(paths: string[]) {
+  if (process.env.VERCEL_ENV !== 'production') return;
+  const base = getBaseURL().replace(/\/$/, '');
+  const host = new URL(base).host;
+  try {
+    await fetch('https://api.indexnow.org/indexnow', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify({
+        host,
+        key: INDEXNOW_KEY,
+        keyLocation: `${base}/${INDEXNOW_KEY}.txt`,
+        urlList: paths.map((path) => `${base}${path}`),
+      }),
+    });
+  } catch (err) {
+    console.error('IndexNow ping failed', err);
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -28,6 +52,7 @@ export async function POST(req: NextRequest) {
       if (body.slug?.current) {
          revalidatePath(`/blog/${body.slug.current}`);
          console.log(`Revalidated post: ${body.slug.current}`);
+         await pingIndexNow([`/blog/${body.slug.current}`]);
       }
     }
 
