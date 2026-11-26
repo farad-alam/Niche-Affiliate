@@ -16,6 +16,17 @@ const PETHYGIENELAB_MERGED_POSTS: [string, string][] = [
   ['metallic-smell-dog', 'dog-smells-like-iron'],
   ['why-does-my-dog-smell-like-metal', 'dog-smells-like-iron'],
   ['how-to-get-dog-smell-out-of-carpet', 'how-to-get-pet-odor-out-of-carpet'],
+  // 2026-11-26 merges
+  ['how-to-get-cat-pee-smell-out-of-hardwood-floors', 'how-to-get-cat-pee-smell-out-of-wood'],
+  ['how-to-clean-cat-pee-from-wood', 'how-to-get-cat-pee-smell-out-of-wood'],
+  ['strong-ammonia-smell-in-cat-urine', 'does-cat-pee-have-ammonia'],
+  ['why-does-my-cat-pee-on-everything', 'why-is-my-cat-peeing-everywhere'],
+  ['vinegar-for-skunk-smell', 'will-vinegar-remove-skunk-smell-from-dog'],
+  ['will-skunk-smell-go-away-on-its-own', 'how-long-does-skunk-smell-last'],
+  ['how-to-get-pet-odor-out-of-couch', 'how-to-get-dog-smell-out-of-couch'],
+  ['pet-stain-and-odor-removal', 'how-to-remove-pet-smell-from-house'],
+  ['home-remedies-for-smelly-dog', 'how-to-remove-dog-smell-naturally'],
+  ['does-cat-pee-smell-ever-go-away', 'how-to-get-rid-of-cat-pee-smell'],
 ];
 
 const nextConfig: NextConfig = {
