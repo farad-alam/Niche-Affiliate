@@ -73,8 +73,8 @@ const Post = ({ post }: Props) => {
       {affiliatePost?.showAffiliateDisclosure && <AffiliateDisclosure />}
 
       {/* Layout with TOC sidebar on desktop */}
-      <div className="grid lg:grid-cols-[1fr_250px] gap-8">
-        <div className="order-2 lg:order-1">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_250px] gap-8">
+        <div className="order-2 lg:order-1 min-w-0">
           <CustomPortableText value={post.body as PortableTextBlock[]} />
         </div>
 
