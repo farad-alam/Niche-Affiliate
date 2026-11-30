@@ -177,6 +177,7 @@ export const postFragment = /* groq */ `
   productRating,
   showAffiliateDisclosure,
   showTableOfContents,
+  "updatedAt": _updatedAt,
   metadata,
   seo {
     ${seoFragment}
