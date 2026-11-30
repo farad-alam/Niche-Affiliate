@@ -19,8 +19,9 @@ export default function CoverImage(props: CoverImageProps) {
 
   const image = source?.asset?._ref ? (
     <Image
-      className="rounded-2xl shadow-md transition-shadow object-cover"
-      fill={true}
+      className="rounded-2xl shadow-md transition-shadow object-cover w-full h-auto"
+      width={1280}
+      height={720}
       alt={stegaClean(source?.alt) || fallbackAlt || ''}
       src={
         urlForImage(source)
@@ -31,10 +32,11 @@ export default function CoverImage(props: CoverImageProps) {
       }
       sizes="100vw"
       priority={priority}
+      fetchPriority={priority ? 'high' : undefined}
     />
   ) : (
     <div className="bg-slate-50" style={{ paddingTop: '100%' }} />
   );
 
-  return <div className="relative aspect-video">{image}</div>;
+  return <div className="aspect-video">{image}</div>;
 }

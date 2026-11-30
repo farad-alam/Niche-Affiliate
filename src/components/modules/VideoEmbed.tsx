@@ -45,6 +45,7 @@ export default function VideoEmbed({ value }: VideoEmbedProps) {
           className="absolute top-0 left-0 w-full h-full rounded-lg"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
+          loading="lazy"
           title={caption || 'Video'}
         />
       </div>

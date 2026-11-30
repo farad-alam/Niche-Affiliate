@@ -67,6 +67,20 @@ export default defineType({
               validation: (rule) => rule.min(0).max(5).precision(1),
             }),
             defineField({
+              name: 'bestFor',
+              title: 'Best For',
+              type: 'string',
+              description:
+                'Short "best for" line shown in its own column (e.g., "Puppies")',
+            }),
+            defineField({
+              name: 'badge',
+              title: 'Badge (optional)',
+              type: 'string',
+              description:
+                'Small label above the product name (e.g., "Best Overall")',
+            }),
+            defineField({
               name: 'features',
               title: 'Key Features',
               type: 'array',

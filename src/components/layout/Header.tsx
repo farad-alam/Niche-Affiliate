@@ -21,7 +21,11 @@ export default async function Header() {
       <div className="container max-w-7xl mx-auto px-4 flex justify-between items-center">
         <div className="flex items-center space-x-4">
           {typeof settings.title !== 'undefined' && (
-            <Link className="flex items-center space-x-4" href="/">
+            <Link
+              className="flex items-center space-x-4"
+              href="/"
+              aria-label={`${settings.title} home`}
+            >
               <Logo
                 logoUrl={logoUrl}
                 alt={settings.logo?.alt || settings.title || undefined}

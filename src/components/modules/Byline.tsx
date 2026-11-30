@@ -6,7 +6,19 @@ import { ReadTime } from '@/components/ui/ReadTime';
 import { urlForImage } from '@/lib/sanity/client/utils';
 import type { PostCardFragmentType } from '@/lib/sanity/queries/fragments/fragment.types';
 
-export default function Byline({ post }: { post: PostCardFragmentType }) {
+export default function Byline({
+  post,
+  updatedAt,
+}: {
+  post: PostCardFragmentType;
+  updatedAt?: string;
+}) {
+  const showUpdated =
+    !!updatedAt &&
+    !!post.publishedAt &&
+    new Date(updatedAt).getTime() - new Date(post.publishedAt).getTime() >
+      24 * 60 * 60 * 1000;
+
   return (
     <div className="flex justify-between items-center">
       <div className="flex items-center">
@@ -34,6 +46,7 @@ export default function Byline({ post }: { post: PostCardFragmentType }) {
         <div className="flex flex-col">
           {post.author?.name && post.author?.slug ? (
             <Link
+              rel="author"
               href={`/author/${post.author.slug}`}
               className="text-gray-900 hover:underline"
             >
@@ -41,7 +54,12 @@ export default function Byline({ post }: { post: PostCardFragmentType }) {
             </Link>
           ) : null}
           <div className="text-gray-500 text-sm">
-            <DateComponent dateString={post.publishedAt} />
+            Published <DateComponent dateString={post.publishedAt} />
+            {showUpdated && (
+              <>
+                {' · '}Updated <DateComponent dateString={updatedAt} />
+              </>
+            )}
           </div>
         </div>
       </div>
