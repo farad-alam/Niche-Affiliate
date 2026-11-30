@@ -436,11 +436,11 @@ export default async function HomePage() {
             <input
               type="email"
               placeholder="Email address"
-              className="flex-1 px-4 py-3 rounded-lg text-slate-900 focus:outline-none"
+              className="min-w-0 flex-1 px-4 py-3 rounded-lg text-slate-900 focus:outline-none"
             />
             <button
               type="submit"
-              className="px-6 py-3 bg-orange-500 hover:bg-orange-600 font-bold rounded-lg transition-colors"
+              className="shrink-0 px-6 py-3 bg-orange-500 hover:bg-orange-600 font-bold rounded-lg transition-colors"
             >
               Subscribe
             </button>
