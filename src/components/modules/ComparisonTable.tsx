@@ -1,6 +1,8 @@
 /**
  * Comparison Table Component
- * Side-by-side comparison of multiple products
+ * One row per product: image, name, best-for, key points and an Amazon button.
+ * Desktop = table, mobile = cards. Price and rating are optional and only
+ * shown when set, so there is no empty "Rating: N/A" row.
  */
 
 import Image from 'next/image';
@@ -23,6 +25,8 @@ interface ComparisonProduct {
   asin: string;
   price?: string;
   rating?: number;
+  bestFor?: string;
+  badge?: string;
   features?: string[];
   amazonRegion?: string;
 }
@@ -32,196 +36,185 @@ interface ComparisonTableProps {
   products: ComparisonProduct[];
 }
 
+const BUTTON_TEXT = 'Check Price on Amazon';
+const BUTTON_CLASS =
+  'inline-flex items-center justify-center whitespace-nowrap px-5 py-3 bg-gradient-to-r from-orange-400 to-orange-500 hover:from-orange-500 hover:to-orange-600 text-white font-bold rounded-lg shadow-md hover:shadow-lg transition-all';
+
+const AmazonButton: FC<{ product: ComparisonProduct; block?: boolean }> = ({
+  product,
+  block,
+}) => (
+  <a
+    href={generateAmazonLink(product.asin, product.amazonRegion || 'com')}
+    target="_blank"
+    rel="noopener noreferrer nofollow sponsored"
+    className={`${BUTTON_CLASS}${block ? ' w-full' : ''}`}
+    aria-label={`${BUTTON_TEXT}: ${product.name}`}
+  >
+    {BUTTON_TEXT}
+  </a>
+);
+
+const Badge: FC<{ text: string }> = ({ text }) => (
+  <span className="inline-block mb-1 rounded-full bg-pink-100 px-3 py-0.5 text-xs font-bold uppercase tracking-wide text-pink-700">
+    {text}
+  </span>
+);
+
+const Thumb: FC<{ product: ComparisonProduct; size: number }> = ({
+  product,
+  size,
+}) => {
+  if (!product.image) return null;
+  const src = urlForImage(product.image)?.width(size * 2).height(size * 2).url();
+  if (!src) return null;
+  return (
+    <Image
+      src={src}
+      alt={product.image.alt || product.name}
+      width={size}
+      height={size}
+      className="object-contain rounded-lg shrink-0"
+    />
+  );
+};
+
+const Features: FC<{ items?: string[]; className?: string }> = ({
+  items,
+  className = 'text-sm',
+}) =>
+  items && items.length > 0 ? (
+    <ul className={`space-y-1 ${className}`}>
+      {items.map((feature) => (
+        <li key={feature} className="flex items-start gap-2">
+          <span className="text-green-500 mt-0.5" aria-hidden="true">
+            ✓
+          </span>
+          <span>{feature}</span>
+        </li>
+      ))}
+    </ul>
+  ) : null;
+
 export const ComparisonTable: FC<ComparisonTableProps> = ({
   title = 'Product Comparison',
   products,
 }) => {
-  if (products.length === 0) {
+  if (!products || products.length === 0) {
     return null;
   }
+
+  const hasBestFor = products.some((p) => p.bestFor);
+  const hasFeatures = products.some((p) => p.features && p.features.length > 0);
 
   return (
     <div className="my-8">
       <h3 className="text-2xl font-bold mb-6 text-gray-900">{title}</h3>
 
-      {/* Desktop Table */}
-      <div className="hidden md:block overflow-x-auto">
-        <table className="w-full border-collapse bg-white shadow-lg rounded-lg overflow-hidden">
+      {/* Desktop table: one row per product */}
+      <div className="hidden md:block overflow-x-auto rounded-lg shadow-lg border border-gray-200 bg-white">
+        <table className="w-full border-collapse text-left">
+          <caption className="sr-only">{title}</caption>
           <thead>
-            <tr className="bg-gray-100">
-              <th className="px-6 py-4 text-left font-bold text-gray-900">
+            <tr className="bg-gray-100 text-sm text-gray-700">
+              <th scope="col" className="px-4 py-3 font-bold">
                 Product
               </th>
-              {products.map((product) => (
-                <th
-                  key={product.asin}
-                  className="px-6 py-4 text-center font-bold text-gray-900 min-w-[200px]"
-                >
-                  {product.image && (
-                    <div className="flex justify-center mb-2">
-                      <Image
-                        src={
-                          urlForImage(product.image)
-                            ?.width(150)
-                            .height(150)
-                            .url() as string
-                        }
-                        alt={product.image.alt || product.name}
-                        width={150}
-                        height={150}
-                        className="object-contain rounded-lg"
-                      />
-                    </div>
-                  )}
-                  {product.name}
+              {hasBestFor && (
+                <th scope="col" className="px-4 py-3 font-bold">
+                  Best for
                 </th>
-              ))}
+              )}
+              {hasFeatures && (
+                <th scope="col" className="px-4 py-3 font-bold">
+                  Key points
+                </th>
+              )}
+              <th scope="col" className="px-4 py-3 font-bold text-center">
+                Buy
+              </th>
             </tr>
           </thead>
           <tbody>
-            {/* Price Row */}
-            <tr className="border-t border-gray-200">
-              <td className="px-6 py-4 font-semibold text-gray-700">Price</td>
-              {products.map((product) => (
-                <td
-                  key={product.asin}
-                  className="px-6 py-4 text-center text-green-600 font-bold text-xl"
-                >
-                  {product.price || 'Check Amazon'}
-                </td>
-              ))}
-            </tr>
-
-            {/* Rating Row */}
-            <tr className="border-t border-gray-200 bg-gray-50">
-              <td className="px-6 py-4 font-semibold text-gray-700">Rating</td>
-              {products.map((product) => (
-                <td key={product.asin} className="px-6 py-4 text-center">
-                  {product.rating ? (
-                    <div className="flex justify-center">
-                      <StarRating rating={product.rating} showNumber={false} />
+            {products.map((product) => (
+              <tr
+                key={product.asin}
+                className="border-t border-gray-200 align-middle"
+              >
+                <td className="px-4 py-4">
+                  <div className="flex items-center gap-4">
+                    <Thumb product={product} size={72} />
+                    <div>
+                      {product.badge && <Badge text={product.badge} />}
+                      <div className="font-bold text-gray-900">
+                        {product.name}
+                      </div>
+                      {product.price && (
+                        <div className="text-sm font-semibold text-green-600">
+                          {product.price}
+                        </div>
+                      )}
+                      {product.rating ? (
+                        <StarRating
+                          rating={product.rating}
+                          showNumber={false}
+                        />
+                      ) : null}
                     </div>
-                  ) : (
-                    <span className="text-gray-400">N/A</span>
-                  )}
+                  </div>
                 </td>
-              ))}
-            </tr>
-
-            {/* Features Row */}
-            {products.some((p) => p.features && p.features.length > 0) && (
-              <tr className="border-t border-gray-200">
-                <td className="px-6 py-4 font-semibold text-gray-700 align-top">
-                  Key Features
-                </td>
-                {products.map((product) => (
-                  <td key={product.asin} className="px-6 py-4 text-sm">
-                    {product.features && product.features.length > 0 ? (
-                      <ul className="space-y-2 text-left">
-                        {product.features.map((feature, fIndex) => (
-                          <li key={fIndex} className="flex items-start gap-2">
-                            <span className="text-green-500 mt-0.5">✓</span>
-                            <span>{feature}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <span className="text-gray-400">-</span>
-                    )}
+                {hasBestFor && (
+                  <td className="px-4 py-4 text-sm font-semibold text-gray-800 max-w-[180px]">
+                    {product.bestFor || '-'}
                   </td>
-                ))}
-              </tr>
-            )}
-
-            {/* Buy Button Row */}
-            <tr className="border-t border-gray-200 bg-gray-50">
-              <td className="px-6 py-4 font-semibold text-gray-700">Buy Now</td>
-              {products.map((product) => (
-                <td key={product.asin} className="px-6 py-4 text-center">
-                  <a
-                    href={generateAmazonLink(
-                      product.asin,
-                      product.amazonRegion || 'com'
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow sponsored"
-                    className="inline-block px-6 py-3 bg-gradient-to-r from-orange-400 to-orange-500 hover:from-orange-500 hover:to-orange-600 text-white font-bold rounded-lg shadow-md hover:shadow-lg transition-all"
-                  >
-                    View on Amazon
-                  </a>
+                )}
+                {hasFeatures && (
+                  <td className="px-4 py-4 text-gray-700">
+                    <Features items={product.features} />
+                  </td>
+                )}
+                <td className="px-4 py-4 text-center">
+                  <AmazonButton product={product} />
                 </td>
-              ))}
-            </tr>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
 
-      {/* Mobile Cards */}
-      <div className="md:hidden space-y-6">
+      {/* Mobile cards */}
+      <div className="md:hidden space-y-4">
         {products.map((product) => (
           <div
             key={product.asin}
             className="border-2 border-gray-200 rounded-lg p-4 bg-white shadow-md"
           >
-            {product.image && (
-              <div className="flex justify-center mb-4">
-                <Image
-                  src={
-                    urlForImage(product.image)
-                      ?.width(200)
-                      .height(200)
-                      .url() as string
-                  }
-                  alt={product.image.alt || product.name}
-                  width={200}
-                  height={200}
-                  className="object-contain rounded-lg"
-                />
+            <div className="flex items-center gap-3 mb-3">
+              <Thumb product={product} size={72} />
+              <div>
+                {product.badge && <Badge text={product.badge} />}
+                <h4 className="text-lg font-bold text-gray-900 leading-snug">
+                  {product.name}
+                </h4>
+                {product.price && (
+                  <div className="text-sm font-semibold text-green-600">
+                    {product.price}
+                  </div>
+                )}
+                {product.rating ? (
+                  <StarRating rating={product.rating} showNumber={false} />
+                ) : null}
               </div>
+            </div>
+            {product.bestFor && (
+              <p className="mb-3 text-sm text-gray-800">
+                <span className="font-bold">Best for:</span> {product.bestFor}
+              </p>
             )}
-            <h4 className="text-xl font-bold text-gray-900 mb-3">
-              {product.name}
-            </h4>
-
-            {product.price && (
-              <div className="text-2xl font-bold text-green-600 mb-2">
-                {product.price}
-              </div>
-            )}
-
-            {product.rating && (
-              <div className="mb-3">
-                <StarRating rating={product.rating} />
-              </div>
-            )}
-
-            {product.features && product.features.length > 0 && (
-              <div className="mb-4">
-                <h5 className="font-semibold text-gray-700 mb-2">
-                  Key Features:
-                </h5>
-                <ul className="space-y-1 text-sm">
-                  {product.features.map((feature, fIndex) => (
-                    <li key={fIndex} className="flex items-start gap-2">
-                      <span className="text-green-500">✓</span>
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <a
-              href={generateAmazonLink(
-                product.asin,
-                product.amazonRegion || 'com'
-              )}
-              target="_blank"
-              rel="noopener noreferrer nofollow sponsored"
-              className="block text-center px-6 py-3 bg-gradient-to-r from-orange-400 to-orange-500 hover:from-orange-500 hover:to-orange-600 text-white font-bold rounded-lg shadow-md hover:shadow-lg transition-all"
-            >
-              View on Amazon
-            </a>
+            <div className="mb-4 text-gray-700">
+              <Features items={product.features} />
+            </div>
+            <AmazonButton product={product} block />
           </div>
         ))}
       </div>
