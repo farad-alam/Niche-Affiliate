@@ -17,7 +17,7 @@ export default function Byline({
     !!updatedAt &&
     !!post.publishedAt &&
     new Date(updatedAt).getTime() - new Date(post.publishedAt).getTime() >
-      24 * 60 * 60 * 1000;
+      60 * 60 * 1000; // show "Updated" when edited more than 1 hour after publishing
 
   return (
     <div className="flex justify-between items-center">
