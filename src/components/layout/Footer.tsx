@@ -32,7 +32,11 @@ export default async function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Logo & Description */}
           <div>
-            <Link href="/" className="flex items-center gap-2 mb-4">
+            <Link
+              href="/"
+              aria-label={`${settings.title} home`}
+              className="flex items-center gap-2 mb-4"
+            >
               <Logo
                 logoUrl={logoUrl}
                 alt={settings.logo?.alt || settings.title || undefined}
@@ -126,7 +130,7 @@ export default async function Footer() {
                 <a
                   href={socialMedia.facebook}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="nofollow noopener noreferrer"
                   className="text-gray-400 hover:text-gray-900 transition-colors"
                   aria-label="Facebook"
                 >
@@ -144,7 +148,7 @@ export default async function Footer() {
                 <a
                   href={socialMedia.twitter}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="nofollow noopener noreferrer"
                   className="text-gray-400 hover:text-gray-900 transition-colors"
                   aria-label="Twitter"
                 >
@@ -162,7 +166,7 @@ export default async function Footer() {
                 <a
                   href={socialMedia.instagram}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="nofollow noopener noreferrer"
                   className="text-gray-400 hover:text-gray-900 transition-colors"
                   aria-label="Instagram"
                 >
@@ -180,7 +184,7 @@ export default async function Footer() {
                 <a
                   href={socialMedia.linkedin}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="nofollow noopener noreferrer"
                   className="text-gray-400 hover:text-gray-900 transition-colors"
                   aria-label="LinkedIn"
                 >
@@ -198,7 +202,7 @@ export default async function Footer() {
                 <a
                   href={socialMedia.youtube}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="nofollow noopener noreferrer"
                   className="text-gray-400 hover:text-gray-900 transition-colors"
                   aria-label="YouTube"
                 >
