@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { PortableTextBlock } from 'next-sanity';
 
 import { AffiliateDisclosure } from '@/components/modules/AffiliateDisclosure';
@@ -18,10 +19,30 @@ const Post = ({ post }: Props) => {
     productRating?: number;
     showAffiliateDisclosure?: boolean;
     showTableOfContents?: boolean;
+    updatedAt?: string;
   };
 
   return (
     <div className="container mx-auto max-w-5xl pt-5 md:pt-8 pb-12">
+      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-gray-500">
+        <ol className="flex flex-wrap items-center gap-2">
+          <li>
+            <Link href="/" className="hover:underline">
+              Home
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link href="/blog" className="hover:underline">
+              Blog
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" className="text-gray-700">
+            {post.title}
+          </li>
+        </ol>
+      </nav>
       {post.mainImage?.asset?._ref ? (
         <div className="mb-12">
           <CoverImage
@@ -44,7 +65,7 @@ const Post = ({ post }: Props) => {
 
       {post.author ? (
         <div className="mb-6">
-          <Byline post={post} />
+          <Byline post={post} updatedAt={affiliatePost.updatedAt} />
         </div>
       ) : null}
 
