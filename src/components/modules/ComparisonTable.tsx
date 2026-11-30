@@ -38,7 +38,7 @@ interface ComparisonTableProps {
 
 const BUTTON_TEXT = 'Check Price on Amazon';
 const BUTTON_CLASS =
-  'inline-flex items-center justify-center whitespace-nowrap px-5 py-3 bg-gradient-to-r from-orange-400 to-orange-500 hover:from-orange-500 hover:to-orange-600 text-white font-bold rounded-lg shadow-md hover:shadow-lg transition-all';
+  'inline-flex items-center justify-center whitespace-nowrap px-3 py-1.5 text-sm bg-gradient-to-r from-orange-400 to-orange-500 hover:from-orange-500 hover:to-orange-600 text-white font-bold rounded-md shadow-sm hover:shadow-md transition-all';
 
 const AmazonButton: FC<{ product: ComparisonProduct; block?: boolean }> = ({
   product,
@@ -51,7 +51,7 @@ const AmazonButton: FC<{ product: ComparisonProduct; block?: boolean }> = ({
     className={`${BUTTON_CLASS}${block ? ' w-full' : ''}`}
     aria-label={`${BUTTON_TEXT}: ${product.name}`}
   >
-    {BUTTON_TEXT}
+    {block ? BUTTON_TEXT : 'Check Price'}
   </a>
 );
 
@@ -130,7 +130,7 @@ export const ComparisonTable: FC<ComparisonTableProps> = ({
                   Key points
                 </th>
               )}
-              <th scope="col" className="px-4 py-3 font-bold text-center">
+              <th scope="col" className="w-px px-4 py-3 font-bold text-center">
                 Buy
               </th>
             </tr>
@@ -173,7 +173,7 @@ export const ComparisonTable: FC<ComparisonTableProps> = ({
                     <Features items={product.features} />
                   </td>
                 )}
-                <td className="px-4 py-4 text-center">
+                <td className="w-px px-4 py-4 text-center">
                   <AmazonButton product={product} />
                 </td>
               </tr>
