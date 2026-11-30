@@ -43,6 +43,10 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  experimental: {
+    // Inline critical CSS in the HTML so it does not block first render.
+    inlineCss: true,
+  },
   images: {
     remotePatterns: [
       {
