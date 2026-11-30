@@ -23,6 +23,8 @@ export const TableOfContents: FC<TableOfContentsProps> = ({
 }) => {
   const [tocItems, setTocItems] = useState<TocItem[]>([]);
   const [activeId, setActiveId] = useState<string>('');
+  // Closed by default on small screens; always open on large screens (CSS).
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     // Extract headings from the page
@@ -75,16 +77,32 @@ export const TableOfContents: FC<TableOfContentsProps> = ({
         behavior: 'smooth',
       });
     }
+    setOpen(false);
   };
 
   return (
     <nav
-      className={`bg-gray-50 border border-gray-200 rounded-lg p-6 ${className}`}
+      aria-label="Table of contents"
+      className={`bg-gray-50 border border-gray-200 rounded-lg p-4 lg:p-6 ${className}`}
     >
-      <h3 className="text-lg font-bold text-gray-900 mb-4">
-        Table of Contents
-      </h3>
-      <ul className="space-y-2">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls="toc-list"
+        className="flex w-full items-center justify-between text-left lg:pointer-events-none lg:cursor-default"
+      >
+        <span className="text-lg font-bold text-gray-900">
+          Table of Contents
+        </span>
+        <span aria-hidden="true" className="text-xl text-gray-500 lg:hidden">
+          {open ? '\u2212' : '+'}
+        </span>
+      </button>
+      <ul
+        id="toc-list"
+        className={`mt-4 space-y-2 ${open ? 'block' : 'hidden'} lg:block`}
+      >
         {tocItems.map((item) => (
           <li key={item.id} className={`${item.level === 3 ? 'ml-4' : ''}`}>
             <a
