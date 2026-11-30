@@ -5,7 +5,7 @@ import Footer from '@/components/layout/Footer';
 import Header from '@/components/layout/Header';
 import Main from '@/components/layout/Main';
 import { SanityLive } from '@/lib/sanity/client/live';
-import { GoogleAnalytics } from '@next/third-parties/google';
+import Script from 'next/script';
 import { handleError } from './client-utils';
 
 const DraftModeToast = dynamic(
@@ -83,7 +83,16 @@ export default async function RootLayout({
           </>
         )}
         {settings?.googleAnalyticsId && (
-           <GoogleAnalytics gaId={settings.googleAnalyticsId} />
+          <>
+            {/* Load Google Analytics after the page is idle so it does not block rendering. */}
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${settings.googleAnalyticsId}`}
+              strategy="lazyOnload"
+            />
+            <Script id="ga-init" strategy="lazyOnload">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${settings.googleAnalyticsId}');`}
+            </Script>
+          </>
         )}
         {/* The <SanityLive> component is responsible for making all sanityFetch calls in your application live, so should always be rendered. */}
         <SanityLive onError={handleError} />
