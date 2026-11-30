@@ -201,12 +201,19 @@ export default function CustomPortableText({
           return null;
         }
 
+        // Keep the real shape of the image (no forced crop). Size comes from the asset id, like image-<id>-1200x675-jpg.
+        const dims = /-(\d+)x(\d+)-/.exec(value?.asset?._ref || '');
+        const srcW = dims ? Number(dims[1]) : 1000;
+        const srcH = dims ? Number(dims[2]) : 667;
+        const imgW = Math.min(srcW, 1200);
+        const imgH = Math.round((srcH * imgW) / srcW);
+
         return (
           <div className="my-8 rounded-lg overflow-hidden shadow-lg">
             <Image
-              width="1000"
-              height="667"
-              src={urlForImage(value)?.width(1000).height(667).url() as string}
+              width={imgW}
+              height={imgH}
+              src={urlForImage(value)?.width(imgW).url() as string}
               alt={value?.alt || ''}
               className="w-full h-auto"
             />
